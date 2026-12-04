@@ -13,6 +13,7 @@ Usage:
 """
 
 import argparse
+import ast
 import glob
 import json
 import os
@@ -712,6 +713,18 @@ def _draw_tl_overlay_on_ax(ax, doc, proc_acc):
 # ── Sample data helpers ────────────────────────────────────────────────────────
 
 
+def _filter_by_major_axis(samples, min_mm):
+    """Keep samples whose GT major axis (target[0], mm) is > min_mm."""
+    if min_mm is None:
+        return samples
+    before = len(samples)
+    samples = [s for s in samples if ast.literal_eval(s["target"])[0] > min_mm]
+    print(
+        f"[Info] Kept {len(samples)}/{before} samples with GT major axis > {min_mm} mm"
+    )
+    return samples
+
+
 def _sample_resps(sample):
     """Prediction text list: strict-parse rows carry "filtered_resps"; llm-parsed
     rows carry "LLM_filtered_resps" instead (never both — the judge pipeline
@@ -1038,6 +1051,12 @@ def main():
     )
     parser.add_argument("--sample_ids", nargs="+", type=int, default=None)
     parser.add_argument(
+        "--min_major_axis_mm",
+        type=float,
+        default=None,
+        help="Only plot samples whose GT major axis is > this value (mm).",
+    )
+    parser.add_argument(
         "--removed_samples_dir",
         default=None,
         help="Root dir with per-dataset removed_samples JSON files (e.g. .../Data/Datasets).",
@@ -1141,6 +1160,7 @@ def main():
 
             if args.sample_ids is not None:
                 samples = [s for s in samples if s["doc_id"] in set(args.sample_ids)]
+            samples = _filter_by_major_axis(samples, args.min_major_axis_mm)
             if per_file_limit is not None:
                 samples = samples[:per_file_limit]
 
@@ -1263,6 +1283,7 @@ def main():
 
         if args.sample_ids is not None:
             samples = [s for s in samples if s["doc_id"] in set(args.sample_ids)]
+        samples = _filter_by_major_axis(samples, args.min_major_axis_mm)
         if args.limit is not None:
             samples = samples[: args.limit]
 

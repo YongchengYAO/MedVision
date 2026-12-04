@@ -405,6 +405,7 @@ def _doc_to_text_AngleDistanceTask(doc, model_name, model_hf, new_shape_hw=None)
     """Convert document to text."""
     from medvision_bm.medvision_lmms_eval.lmms_eval.tasks.medvision.medvision_utils import (
         _normalize_metric_unit,
+        _spatial_unit,
         get_resized_img_shape,
     )
     from medvision_bm.sft.sft_prompts import FORMAT_PROMPT_1_DECIMAL_NUMBER
@@ -460,7 +461,7 @@ def _doc_to_text_AngleDistanceTask(doc, model_name, model_hf, new_shape_hw=None)
     image_size_text = f"The image size is {resized_img_w} pixels (width) x {resized_img_h} pixels (height)."
 
     # Include pixel size information in question text
-    pixel_size_text = f"The pixel size for this image is {adjusted_pixel_width:.3f} {metric_unit} (width) x {adjusted_pixel_height:.3f} {metric_unit} (height)."
+    pixel_size_text = f"The pixel size for this image is {adjusted_pixel_width:.3f} {_spatial_unit(metric_unit)} (width) x {adjusted_pixel_height:.3f} {_spatial_unit(metric_unit)} (height)."
 
     # Question
     if metric_type == "distance":
@@ -532,6 +533,7 @@ def _doc_to_text_AngleDistanceTask_CoT(doc, model_name, model_hf, new_shape_hw=N
     """Convert document to text."""
     from medvision_bm.medvision_lmms_eval.lmms_eval.tasks.medvision.medvision_utils import (
         _normalize_metric_unit,
+        _spatial_unit,
         get_resized_img_shape,
     )
     from medvision_bm.sft.sft_prompts import (
@@ -591,7 +593,7 @@ def _doc_to_text_AngleDistanceTask_CoT(doc, model_name, model_hf, new_shape_hw=N
     image_size_text = f"The image size is {resized_img_w} pixels (width) x {resized_img_h} pixels (height)."
 
     # Include pixel size information in question text
-    pixel_size_text = f"The pixel size for this image is {adjusted_pixel_width:.3f} {metric_unit} (width) x {adjusted_pixel_height:.3f} {metric_unit} (height)."
+    pixel_size_text = f"The pixel size for this image is {adjusted_pixel_width:.3f} {_spatial_unit(metric_unit)} (width) x {adjusted_pixel_height:.3f} {_spatial_unit(metric_unit)} (height)."
 
     # Question
     if metric_type == "distance":
